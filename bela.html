@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="ikona-180.png">
 <meta name="apple-mobile-web-app-title" content="Bela popis">
 <style>
-:root{--bg:#17191e;--card:#24272e;--line:#3a3e48;--text:#f3f1ec;--dim:#a3a8b3;--accent:#ff9540;--red:#cf4a3c}
+:root{--bg:#17191e;--card:#24272e;--line:#3a3e48;--text:#f3f1ec;--dim:#a3a8b3;--accent:#ff9540;--red:#cf4a3c;--green:#5fce84}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -26,32 +26,38 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
 .team{text-align:center}
 .team h2{font-size:20px;color:var(--dim);font-weight:600}
-.team .total{font-size:68px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
-#wins{display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px}
+.team .total{font-size:clamp(42px,13.5vw,64px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+/* Natpis je u dvoje i u četvero između rezultata, a u troje iznad njih. Popis ispod prati iste stupce. */
+#top{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:8px;align-items:center}
+#wins{display:flex;align-items:center;justify-content:center;white-space:pre-line}
+body:not(.trio) #wins{grid-area:1/2;background:none;border:0;padding:0;opacity:1;color:var(--dim);font-size:14px;line-height:1.5}
+body:not(.trio) #wins svg{display:none}
+body:not(.trio) #wins span::first-line{color:var(--text);font-size:16px}
+#t0{grid-area:1/1}#t1{grid-area:1/3}
+.trio #top{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio #wins{grid-area:1/1/2/4;gap:12px;font-size:19px}
+.trio #t0{grid-area:2/1}.trio #t1{grid-area:2/2}#t2{grid-area:2/3}
+.say{min-height:44px;border-width:2px;padding:0 2px;font-size:16px;color:var(--dim);white-space:nowrap}
+.say.set{border-color:var(--green);color:var(--green);font-weight:700}
+.say.off{opacity:.4}
+.trio .say{font-size:15px}
 #wins svg{width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #wins.zero svg{opacity:.35}
 .lead .total{color:var(--accent)}
 #banner{background:var(--accent);color:#2a1400;border-radius:12px;padding:12px;text-align:center;font-size:21px;font-weight:700}
 #warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;font-size:15px}
 #list{flex:1;overflow-y:auto;border-top:1px solid var(--line);min-height:0}
-#list button{display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:8px 0;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:23px;font-variant-numeric:tabular-nums}
+#list button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:100px;align-items:start;padding:8px 0;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:23px;font-variant-numeric:tabular-nums}
 #list .n{line-height:1.2}
 #list .caller{color:var(--accent);font-weight:700}
 #list .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
 #list .tag{font-size:12px;line-height:18px;font-weight:600;padding:0 8px;border-radius:9px;white-space:nowrap;background:#343842;color:#d5d8df}
 #empty{color:var(--dim);text-align:center;padding:32px 12px}
 .bar{display:flex;gap:8px}
-#say,#add{flex:1 1 0;min-width:0}
-#say{font-size:16px;line-height:1.2;padding:0 2px}
-#say.set{border-color:var(--accent)}
-@media(max-width:374px){#say[data-rows="1"]{font-size:15px}}
-#say[data-rows='2']{font-size:15px}
-#say[data-rows='3']{font-size:12px}
-#say span{display:block;white-space:nowrap}
-#say b{color:var(--accent)}
+#add{flex:1}
 #open{font-size:12px;line-height:1.1;padding:0 10px}
 #open svg{display:block;width:26px;height:24px;margin:0 auto 2px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
-#newGame{padding:0 8px;width:76px;font-size:15px;line-height:1.15}
+#newGame{padding:0 14px}
 
 .head{display:flex;justify-content:space-between;align-items:center}
 .head b{font-size:20px}
@@ -85,18 +91,18 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #notes button{font-size:16px;padding:0 4px}
 #quickChips button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0}
 #quickBela:not([aria-pressed=true]){color:var(--accent);font-weight:700}
-#quickClear:disabled{opacity:.4}
+#quickClear:disabled{opacity:.4}#quickClear:enabled{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 #targets{display:flex;gap:10px}
 #targets button{flex:1}
 body:not(.trio) .p3{display:none}
 .trio .two{grid-template-columns:repeat(3,minmax(0,1fr))}
-.trio .team .total{font-size:50px}
+.trio .team .total{font-size:clamp(38px,12vw,56px)}
 .trio .field{flex-direction:column;justify-content:center;padding:2px 4px}
 .trio .field span{font-size:13px;line-height:1}
 .trio .field b{font-size:24px;line-height:1.15}
 .trio .pair{grid-template-columns:1fr 1fr;gap:4px}
 .trio .pair button{font-size:13px;min-height:40px}
-.trio #list button{grid-template-columns:repeat(3,1fr)}
+.trio #list button{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
 @media(max-width:374px){.trio .pair button{font-size:12px}}
 #keys{flex:1;min-height:180px;max-height:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #keys button{font-size:25px;min-height:0}
@@ -109,18 +115,17 @@ body:not(.trio) .p3{display:none}
 
 <main class="screen" id="home">
   <div id="warn" hidden>Ovaj preglednik ne dopušta spremanje. Rezultat će nestati kad zatvoriš stranicu.</div>
-  <div class="two">
+  <div id="top">
+    <button id="wins"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
     <div class="team" id="t0"><h2 data-n="0"></h2><div class="total"></div></div>
     <div class="team" id="t1"><h2 data-n="1"></h2><div class="total"></div></div>
     <div class="team p3" id="t2"><h2 data-n="2"></h2><div class="total"></div></div>
   </div>
-  <button id="wins"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
   <div id="banner" hidden></div>
   <div id="list"></div>
   <div class="bar">
     <button id="open" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Izbornik</button>
     <button id="newGame" class="big">Nova partija</button>
-    <button id="say" class="big">Zvanje</button>
     <button id="add" class="big primary">Upiši</button>
   </div>
 </main>
@@ -171,6 +176,7 @@ body:not(.trio) .p3{display:none}
   <button class="pick" data-m="4">U četvero</button>
   <div class="label">Igra se do</div>
   <div id="targets"><button class="pick" data-t="501">501</button><button class="pick" data-t="701">701</button><button class="pick" data-t="1001">1001</button></div>
+  <button id="clearWins"></button>
   <button id="install" hidden>Instaliraj aplikaciju</button>
   <p id="installTip" class="label" hidden>Za instalaciju na iPhone: u Safariju dodirni Podijeli, pa „Dodaj na početni zaslon”.</p>
   <button id="close" class="primary">Gotovo</button>
@@ -265,24 +271,30 @@ function renderHome() {
     el.querySelector('.total').textContent = t[i];
   });
   const tally = state.wins.join(' : ');
-  $('#wins span').textContent = `Do ${target()}  ·  Partije ${tally}`;
-  $('#wins').setAttribute('aria-label', `Partije ${tally}. Obriši partije`);
+  $('#wins span').textContent = trio() ? `Do ${target()}  ·  Partije ${tally}` : `Do ${target()}\nPartije ${state.wins.join(':')}`;
+  // U dvoje i u četvero natpis je samo tekst, a partije se brišu u izborniku.
+  $('#wins').disabled = !trio();
+  $('#wins').setAttribute('aria-label', `Do ${target()}. Partije ${tally}${trio() ? '. Obriši partije' : ''}`);
+  $('#clearWins').disabled = !state.wins.some(Boolean);
+  $('#clearWins').textContent = `Obriši partije (${tally})`;
   $('#wins').classList.toggle('zero', !state.wins.some(Boolean));
   $('#banner').hidden = w < 0;
   $('#banner').textContent = manual() ? `Pobjeda je ${['moja', 'tvoja', 'njegova'][w]}!` : w === 0 ? 'Mi smo dobili!' : 'Vi ste dobili!';
   $('#add').disabled = w >= 0;
   $('#newGame').classList.toggle('primary', w >= 0);
-  // Na gumbu piše tko što ima, a „Zvanje” samo dok ništa nije zabilježeno.
-  const said = idx().flatMap(i => {
-    const v = notes()[i], bela = noteBela() === i;
-    return [v && `${N[i]}: <b>${v}</b>`, bela && (v ? '<b>+ bela</b>' : `${N[i]}: <b>bela</b>`)].filter(Boolean);
-  });
-  const say = $('#say');
-  say.hidden = w >= 0;
-  say.innerHTML = said.length ? said.map(x => `<span>${x}</span>`).join('') : 'Zvanje';
-  say.dataset.rows = said.length;
-  say.classList.toggle('set', said.length > 0);
-  say.setAttribute('aria-label', ['Zvanje', idx().filter(noteOf).map(i => `${N[i]} ${noteOf(i)}`).join(', ')].filter(Boolean).join(': '));
+  // Okvir ispod svakog igrača: zvanje i bela u ovom dijeljenju. Kad je partija gotova, nema ih.
+  $$('.say').forEach(b => b.remove());
+  if (w < 0) $('#top').append(...idx().map(i => {
+    const b = document.createElement('button'), has = noteOf(i);
+    b.className = 'say';
+    b.style.gridArea = trio() ? `3/${i + 1}` : `2/${i ? 3 : 1}`;
+    b.textContent = has || 'Zvanje';
+    b.classList.toggle('set', !!has);
+    b.classList.toggle('off', !has && rivals(notes(), null, i).length > 0);
+    b.setAttribute('aria-label', `${N[i]}: ${has ? 'zabilježeno ' + has : 'dodaj zvanje ili belu'}`);
+    b.onclick = () => openQuick(i);
+    return b;
+  }));
   const list = $('#list');
   list.innerHTML = '';
   if (!state.hands.length) list.innerHTML = '<div id="empty">Još nema upisa. Dodirni „Upiši“ nakon prvog dijeljenja.</div>';
@@ -500,13 +512,12 @@ $$('[data-p]').forEach(b => {
 });
 $$('.field').forEach(b => b.onclick = () => { active = b.dataset.f; fresh = true; renderEntry(); });
 // ---------- Brzo zvanje ----------
-let quickFor = null; // dok igrač nije odabran, zvanje se ne može dodati, da ne ode krivome
+let quickFor = 0;
 function renderQuick() {
-  const none = quickFor === null, v = none ? 0 : notes()[quickFor];
-  const block = none ? [] : rivals(notes(), null, quickFor);
+  const v = notes()[quickFor], block = rivals(notes(), null, quickFor);
   // U troje zvanja mogu imati dvojica, pa uz odabranog ostaje pisati i drugi.
   const shown = idx().filter(i => i === quickFor || (trio() && notes()[i] > 0));
-  $('#quickTitle').textContent = none ? 'Tko ima zvanje ili belu?' : block.length ? taken(block) : shown.map(i => `${names()[i]}: ${shown.length > 1 ? '' : 'zvanje '}${notes()[i]}`).join(' / ');
+  $('#quickTitle').textContent = block.length ? taken(block) : shown.map(i => `${names()[i]}: ${shown.length > 1 ? '' : 'zvanje '}${notes()[i]}`).join(' / ');
   $('#notes').replaceChildren(...idx().map(i => {
     const b = document.createElement('button');
     b.className = 'pick';
@@ -515,16 +526,11 @@ function renderQuick() {
     b.onclick = () => { quickFor = i; renderQuick(); };
     return b;
   }));
-  $$('#quickChips button').forEach(b => { b.disabled = none || block.length > 0; });
-  $('#quickBela').disabled = none;
+  $$('#quickChips button').forEach(b => { b.disabled = block.length > 0; });
   $('#quickClear').disabled = !v;
-  $('#quickBela').setAttribute('aria-pressed', String(!none && noteBela() === quickFor));
+  $('#quickBela').setAttribute('aria-pressed', String(noteBela() === quickFor));
 }
-function openQuick() {
-  const has = idx().find(i => notes()[i]) ?? noteBela();
-  quickFor = has ?? null;
-  renderQuick(); $('#quick').hidden = false;
-}
+function openQuick(i) { quickFor = i; renderQuick(); $('#quick').hidden = false; }
 const closeQuick = () => { $('#quick').hidden = true; };
 // Prozor ostaje otvoren dok se ne dodirne „Zatvori”, da se može dodati više zvanja zaredom.
 const noted = () => { persist(); renderHome(); renderQuick(); };
@@ -541,7 +547,6 @@ function setNote(v) {
 $('#quickBela').onclick = () => { state.noteBela = noteBela() === quickFor ? null : quickFor; noted(); };
 $('#quickClear').onclick = () => setNote(0);
 $('#quickClose').onclick = closeQuick;
-$('#say').onclick = openQuick;
 $('#quick').onclick = e => { if (e.target === $('#quick')) closeQuick(); };
 const showMenu = open => { $('#menu').hidden = !open; $(open ? '#close' : '#open').focus({ focusVisible: false }); };
 $('#open').onclick = () => showMenu(true);
@@ -567,7 +572,7 @@ $('#newGame').onclick = () => {
   if (w >= 0) state.wins[w]++;
   state.hands = []; clearNotes(); persist(); renderHome();
 };
-$('#wins').onclick = () => {
+$('#wins').onclick = $('#clearWins').onclick = () => {
   if (state.wins.some(Boolean) && confirm('Obrisati partije i vratiti na 0 : 0? Trenutni upisi ostaju.')) { state.wins = idx().map(() => 0); persist(); renderHome(); }
 };
 
