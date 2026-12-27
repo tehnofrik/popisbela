@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17191e">
+<title>Bela – popis</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="ikona-192.png">
+<link rel="apple-touch-icon" href="ikona-180.png">
+<meta name="apple-mobile-web-app-title" content="Bela popis">
+<style>
+:root{--bg:#17191e;--card:#24272e;--line:#3a3e48;--text:#f3f1ec;--dim:#a3a8b3;--accent:#ff9540;--red:#cf4a3c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:17px/1.3 system-ui,Roboto,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 8px}
+button:active{filter:brightness(1.25)}
+button:disabled{opacity:.35}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.screen{height:100vh;height:100dvh;max-width:520px;margin:auto;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.primary{background:var(--accent);border-color:var(--accent);color:#2a1400;font-weight:700}
+.big{min-height:58px;font-size:20px}
+
+.team{text-align:center}
+.team h2{font-size:20px;color:var(--dim);font-weight:600}
+.team .total{font-size:68px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+#wins{display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px}
+#wins svg{width:22px;height:22px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#wins.zero svg{opacity:.35}
+.lead .total{color:var(--accent)}
+#banner{background:var(--accent);color:#2a1400;border-radius:12px;padding:12px;text-align:center;font-size:21px;font-weight:700}
+#warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;font-size:15px}
+#list{flex:1;overflow-y:auto;border-top:1px solid var(--line);min-height:0}
+#list button{display:grid;grid-template-columns:1fr 1fr;align-items:start;padding:8px 0;width:100%;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:23px;font-variant-numeric:tabular-nums}
+#list .n{line-height:1.2}
+#list .caller{color:var(--accent);font-weight:700}
+#list .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
+#list .tag{font-size:12px;line-height:18px;font-weight:600;padding:0 8px;border-radius:9px;white-space:nowrap;background:#343842;color:#d5d8df}
+#empty{color:var(--dim);text-align:center;padding:32px 12px}
+.bar{display:grid;grid-template-columns:auto auto 1fr;gap:10px}
+#open{font-size:12px;line-height:1.1;padding:0 10px}
+#open svg{display:block;width:26px;height:24px;margin:0 auto 2px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
+#newGame{padding:0 14px}
+
+.head{display:flex;justify-content:space-between;align-items:center}
+.head b{font-size:20px}
+.head div{display:flex;gap:8px}
+.label{color:var(--dim);font-size:15px;margin-bottom:4px}
+.pick[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#2a1400;font-weight:700}
+.pick.need{border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.pair{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px}
+.pair button{padding:0;font-size:15px}
+.field{display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:0 12px;border-width:2px}
+.field span{color:var(--dim);font-size:15px}
+.field b{font-size:27px;font-variant-numeric:tabular-nums}
+.field i{font-style:normal;font-size:19px;color:var(--accent)}
+.field.void b{text-decoration:line-through;opacity:.6}
+#confirm{display:flex;flex-direction:column;gap:6px}
+#confirm:empty{display:none}
+#confirm button{background:var(--red);border:2px solid #ffb3a8;color:#fff;font-weight:700;animation:pulse 1.2s ease-in-out infinite}
+#confirm button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#2a1400;animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #d9503f80}}
+@media(prefers-reduced-motion:reduce){#confirm button{animation:none}}
+.field.on{border-color:var(--accent)}
+.chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.chips.off{visibility:hidden}
+#hint{min-height:22px;text-align:center;font-size:15px;color:var(--accent)}
+.duo .pair{grid-template-columns:1fr 1fr}
+.duo .fall,.trio .fall{display:none}
+#menu{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
+#menu>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:496px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#menu h2{font-size:20px;text-align:center}
+#menu .label{margin:4px 0 0}
+#targets{display:flex;gap:10px}
+#targets button{flex:1}
+body:not(.trio) .p3{display:none}
+.trio .two{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trio .team .total{font-size:50px}
+.trio .field{flex-direction:column;justify-content:center;padding:2px 4px}
+.trio .field span{font-size:13px;line-height:1}
+.trio .field b{font-size:24px;line-height:1.15}
+.trio .pair{grid-template-columns:1fr 1fr;gap:4px}
+.trio .pair button{font-size:13px;min-height:40px}
+.trio #list button{grid-template-columns:repeat(3,1fr)}
+@media(max-width:374px){.trio .pair button{font-size:12px}}
+#keys{flex:1;min-height:180px;max-height:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#keys button{font-size:25px;min-height:0}
+#save{margin-top:auto}
+@media(max-height:640px){.screen{gap:6px;padding:8px}.field{min-height:44px}.big{min-height:48px}button{min-height:40px}#keys{min-height:132px}.trio #keys{min-height:118px}.trio .pair button{min-height:32px}.trio .field{min-height:38px}.trio .ask{display:none}}
+#entry{overflow-y:auto}
+</style>
+</head>
+<body>
+
+<main class="screen" id="home">
+  <div id="warn" hidden>Ovaj preglednik ne dopušta spremanje. Rezultat će nestati kad zatvoriš stranicu.</div>
+  <div class="two">
+    <div class="team" id="t0"><h2 data-n="0"></h2><div class="total"></div></div>
+    <div class="team" id="t1"><h2 data-n="1"></h2><div class="total"></div></div>
+    <div class="team p3" id="t2"><h2 data-n="2"></h2><div class="total"></div></div>
+  </div>
+  <button id="wins"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+  <div id="banner" hidden></div>
+  <div id="list"></div>
+  <div class="bar">
+    <button id="open" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Izbornik</button>
+    <button id="newGame" class="big">Nova partija</button>
+    <button id="add" class="big primary">Upiši</button>
+  </div>
+</main>
+
+<main class="screen" id="entry" hidden>
+  <div class="head"><b id="title"></b><div><button id="del">Obriši</button><button id="cancel">Odustani</button></div></div>
+  <div>
+    <div class="label ask">Tko je zvao?</div>
+    <div class="two"><button class="pick" data-c="0" data-n="0"></button><button class="pick" data-c="1" data-n="1"></button><button class="pick p3" data-c="2" data-n="2"></button></div>
+  </div>
+  <div>
+    <div class="two label"><div data-n="0"></div><div data-n="1"></div><div class="p3" data-n="2"></div></div>
+    <div class="two">
+      <button class="field" data-f="b0"><span>Bodovi</span><b></b></button>
+      <button class="field" data-f="b1"><span>Bodovi</span><b></b></button>
+      <button class="field p3" data-f="b2"><span>Bodovi</span><b></b></button>
+      <button class="field" data-f="z0"><span>Zvanja</span><b></b></button>
+      <button class="field" data-f="z1"><span>Zvanja</span><b></b></button>
+      <button class="field p3" data-f="z2"><span>Zvanja</span><b></b></button>
+    </div>
+  </div>
+  <div class="two" id="marks">
+    <div class="pair"><button class="pick" data-s="0">Štiglja</button><button class="pick" data-b="0">Bela</button><button class="pick fall" data-p="0">Pad</button></div>
+    <div class="pair"><button class="pick" data-s="1">Štiglja</button><button class="pick" data-b="1">Bela</button><button class="pick fall" data-p="1">Pad</button></div>
+    <div class="pair p3"><button class="pick" data-s="2">Štiglja</button><button class="pick" data-b="2">Bela</button><button class="pick fall" data-p="2">Pad</button></div>
+  </div>
+  <div class="chips off" id="chips"></div>
+  <div id="confirm"></div>
+  <div id="hint" role="status"></div>
+  <div id="keys"></div>
+  <button id="save" class="big primary">Spremi</button>
+</main>
+
+<div id="menu" role="dialog" aria-modal="true" aria-label="Izbornik" hidden><div>
+  <h2>Izbornik</h2>
+  <div class="label">Igra</div>
+  <button class="pick" data-m="2">U dvoje</button>
+  <button class="pick" data-m="3">U troje</button>
+  <button class="pick" data-m="4">U četvero</button>
+  <div class="label">Igra se do</div>
+  <div id="targets"><button class="pick" data-t="501">501</button><button class="pick" data-t="701">701</button><button class="pick" data-t="1001">1001</button></div>
+  <button id="install" hidden>Instaliraj aplikaciju</button>
+  <p id="installTip" class="label" hidden>Za instalaciju na iPhone: u Safariju dodirni Podijeli, pa „Dodaj na početni zaslon”.</p>
+  <button id="close" class="primary">Gotovo</button>
+</div></div>
+
+<script>
+'use strict';
+const POINTS = 162, CAPOT = 90, BELA = 20, KEYS = { 4: 'bela-mivi-v1', 3: 'bela-jation-v1', 2: 'bela-jati-v1' }, MODE_KEY = 'bela-nacin';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+// Dijeljenje: { caller: 0|1, pad: bool, b: [mi, vi] | null, z: [mi, vi], s: tim koji je uzeo sve štihove (štiglja) ili null,
+//               bela: tim koji ima kralja i damu u adutu ili null }
+// U dvoje ne igraju sve karte: b su uvijek upisani bodovi oba igrača, a pad se računa sam.
+// U troje igraju sve karte: upišu se bodovi dvojice, a treći dobiva ostatak do 162.
+// Tko padne dobiva 0, a druga dvojica samo svoje.
+// Svaki način ima svoj popis, pa se prebacivanjem ništa ne gubi.
+const states = { 4: { hands: [], wins: [0, 0] }, 3: { hands: [], wins: [0, 0, 0] }, 2: { hands: [], wins: [0, 0] } };
+let storageOk = true, mode = 4;
+for (const m of [4, 3, 2]) try {
+  const saved = JSON.parse(localStorage.getItem(KEYS[m]));
+  if (saved && Array.isArray(saved.hands) && Array.isArray(saved.wins)) states[m] = saved;
+} catch (e) {}
+try { const m = +localStorage.getItem(MODE_KEY); if (states[m]) mode = m; } catch (e) {}
+let state = states[mode];
+const duo = () => mode === 2, trio = () => mode === 3;
+const manual = () => mode !== 4; // pad se računa sam, a bodovi svih igrača se pamte
+const names = () => duo() ? ['Ja', 'Ti'] : trio() ? ['Ja', 'Ti', 'On'] : ['Mi', 'Vi'];
+const idx = () => names().map((_, i) => i);
+const sum = a => a.reduce((x, y) => x + y, 0);
+// Svaka igra pamti svoj cilj. Dok se ne odabere, vrijedi uobičajeni.
+const TARGETS = [501, 701, 1001], USUAL = { 2: 501, 3: 701, 4: 1001 };
+const target = () => TARGETS.includes(state.target) ? state.target : USUAL[mode];
+
+function persist() {
+  try { localStorage.setItem(KEYS[mode], JSON.stringify(state)); localStorage.setItem(MODE_KEY, mode); storageOk = true; }
+  catch (e) { storageOk = false; }
+}
+
+const isCapot = h => h.s != null;
+const belaOf = (h, i) => h.bela === i && !noZv(h, i) ? BELA : 0;
+// U troje se zvanje i bela potvrđuju štihom, inače ne vrijede nikome. Igrač s 0 bodova nema štih,
+// osim ako je označeno da je nosio štih bez bodova (h.ok). Kod štiglje ostali sigurno nemaju štih.
+const noZv = (h, i) => trio() && h.b?.[i] === 0 && (isCapot(h) || !okOf(h).includes(i));
+const okOf = h => [].concat(h.ok ?? []);
+const zvOf = (h, i) => noZv(h, i) ? 0 : h.z[i];
+const pot = h => (manual() ? sum(h.b) : POINTS) + sum(h.z.map((_, i) => zvOf(h, i) + belaOf(h, i))) + (isCapot(h) ? CAPOT : 0);
+// Kod štiglje i kod pada jedan tim dobiva sve, i zvanja oba tima.
+function score(h) {
+  if (isCapot(h) || (h.pad && !trio())) {
+    const r = idx().map(() => 0);
+    r[isCapot(h) ? h.s : 1 - h.caller] = pot(h);
+    return r;
+  }
+  return idx().map(i => h.pad && i === h.caller ? 0 : h.b[i] + zvOf(h, i) + belaOf(h, i));
+}
+function totals() {
+  return state.hands.reduce((t, h) => { const s = score(h); return t.map((x, i) => x + s[i]); }, idx().map(() => 0));
+}
+// Ako oba prijeđu cilj u istom dijeljenju, dobiva veći zbroj.
+function winner(t) {
+  const best = Math.max(...t), i = t.indexOf(best);
+  return best < target() || t.lastIndexOf(best) !== i ? -1 : i;
+}
+
+function renderHome() {
+  const t = totals(), w = winner(t), N = names();
+  document.body.classList.toggle('duo', duo());
+  document.body.classList.toggle('trio', trio());
+  $$('[data-n]').forEach(el => { el.textContent = N[el.dataset.n] ?? ''; });
+  $$('[data-m]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === mode)));
+  $$('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.t === target())));
+  $('#warn').hidden = storageOk;
+  idx().forEach(i => {
+    const el = $('#t' + i);
+    el.classList.toggle('lead', t.every((x, j) => j === i || t[i] > x));
+    el.querySelector('.total').textContent = t[i];
+  });
+  const tally = state.wins.join(' : ');
+  $('#wins span').textContent = `Do ${target()}  ·  Partije ${tally}`;
+  $('#wins').setAttribute('aria-label', `Partije ${tally}. Obriši partije`);
+  $('#wins').classList.toggle('zero', !state.wins.some(Boolean));
+  $('#banner').hidden = w < 0;
+  $('#banner').textContent = manual() ? `Pobjeda je ${['moja', 'tvoja', 'njegova'][w]}!` : w === 0 ? 'Mi smo dobili!' : 'Vi ste dobili!';
+  $('#add').disabled = w >= 0;
+  $('#newGame').classList.toggle('primary', w >= 0);
+  const list = $('#list');
+  list.innerHTML = '';
+  if (!state.hands.length) list.innerHTML = '<div id="empty">Još nema upisa. Dodirni „Upiši“ nakon prvog dijeljenja.</div>';
+  state.hands.forEach((h, i) => {
+    const s = score(h), row = document.createElement('button');
+    const cap = isCapot(h);
+    const cell = k => `<div class="n ${h.caller === k ? 'caller' : ''}">${s[k]}</div>`;
+    // Svaka oznaka stoji ispod igrača ili tima na koji se odnosi.
+    const under = k => {
+      const fell = h.pad && h.caller === k;
+      const tags = [
+        fell && 'Pad', h.s === k && 'Štiglja',
+        !fell && zvOf(h, k) && `Zvanje ${zvOf(h, k)}`, belaOf(h, k) && 'Bela',
+      ].filter(Boolean).map(text => `<span class="tag">${text}</span>`);
+      return tags.length ? `<div class="tags">${tags.join('')}</div>` : '';
+    };
+    const cells = idx().map(k => `<div>${cell(k)}${under(k)}</div>`);
+    row.innerHTML = cells.join('');
+    row.setAttribute('aria-label', `${i + 1}. dijeljenje, ${N.map((x, k) => `${x} ${s[k]}`).join(', ')}${h.pad ? `, pad ${N[h.caller]}` : ''}${cap ? ', štiglja' : ''}. Ispravi`);
+    row.onclick = () => openEntry(i);
+    list.append(row);
+  });
+  list.scrollTop = list.scrollHeight;
+}
+
+let d, editing, active, fresh;
+
+function openEntry(i) {
+  editing = i;
+  const h = state.hands[i];
+  d = h ? { caller: h.caller, b: h.b ? [...h.b] : null, z: [...h.z], s: h.s ?? null, bela: h.bela ?? null, pad: h.pad, ok: okOf(h) } : { caller: null, b: null, z: idx().map(() => 0), s: null, bela: null, pad: false, ok: [] };
+  if (manual()) d.b = d.b || idx().map(() => null);
+  else if (d.s !== null) d.b = d.s ? [0, POINTS] : [POINTS, 0];
+  d.typed = h && !isCapot(h) ? [0, 1] : [];
+  active = 'b0'; fresh = true;
+  $('#title').textContent = h ? `Ispravak ${i + 1}. upisa` : `${state.hands.length + 1}. dijeljenje`;
+  $('#del').hidden = !h;
+  $('#home').hidden = true; $('#entry').hidden = false;
+  renderEntry();
+}
+function closeEntry() {
+  $('#entry').hidden = true; $('#home').hidden = false;
+  renderHome();
+}
+const filled = () => manual() ? d.b.every(x => x !== null) : !!d.b;
+// Štiglju više nema: tko je zvao, zasad nije pao.
+const dropCapot = () => { d.s = null; d.pad = false; };
+const own = i => d.b[i] + zvOf(d, i) + belaOf(d, i);
+function renderEntry(warn) {
+  const N = names();
+  // Ima zvanja ili belu, a 0 bodova: pitamo je li ipak nosio štih.
+  const unsure = trio() && !isCapot(d) ? idx().filter(i => (d.z[i] > 0 || d.bela === i) && d.b[i] === 0) : [];
+  d.ok = d.ok.filter(i => unsure.includes(i));
+  $('#confirm').replaceChildren(...unsure.map(i => {
+    const b = document.createElement('button'), on = d.ok.includes(i);
+    b.textContent = `${N[i]}: osvojen štih bez bodova${on ? ' ✓' : '?'}`;
+    b.setAttribute('aria-pressed', String(on));
+    b.onclick = () => { d.ok = on ? d.ok.filter(x => x !== i) : [...d.ok, i]; renderEntry(); };
+    return b;
+  }));
+  // Pada onaj tko je zvao, a nema više od svih ostalih zajedno. Jednako je isto pad.
+  if (manual()) d.pad = d.caller !== null && filled() && !isCapot(d) && own(d.caller) * 2 <= pot(d);
+  // Tko je zvao, a nema nijedan štih, uvijek je pao.
+  if (isCapot(d) && d.caller !== null) d.pad = d.s !== d.caller;
+  $$('[data-c]').forEach(b => {
+    const k = +b.dataset.c, fell = manual() && d.pad && k === d.caller;
+    b.setAttribute('aria-pressed', String(k === d.caller));
+    b.textContent = (N[k] ?? '') + (fell ? ' – pad' : '');
+  });
+  $$('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === d.s)));
+  $$('[data-b]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.b === d.bela)));
+  $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(d.pad && +b.dataset.p === d.caller)));
+  const shown = manual() ? d.b : d.pad ? (d.caller ? [POINTS, 0] : [0, POINTS]) : d.b;
+  $$('.field').forEach(b => {
+    const [k, i] = b.dataset.f;
+    b.classList.toggle('on', b.dataset.f === active);
+    b.querySelector('b').textContent = k === 'b' ? (shown?.[i] ?? '–') : d.z[i];
+    b.classList.toggle('void', k === 'z' && (d.z[i] > 0 || d.bela === +i) && noZv(d, +i));
+    if (k === 'z' && d.bela === +i) b.querySelector('b').insertAdjacentHTML('beforeend', `<i> +${BELA}</i>`);
+  });
+  $('#chips').classList.toggle('off', active[0] !== 'z');
+  const called = d.caller !== null, ready = manual() ? filled() : d.pad || !!d.b;
+  const over = manual() && sum(d.b) > POINTS;
+  $('#save').disabled = !called || !ready || over;
+  let hint = '';
+  if (!called) hint = 'Odaberi tko je zvao.';
+  else if (over) hint = `Zajedno ne može biti više od ${POINTS} boda.`;
+  else if (manual() && !ready) hint = trio() ? 'Upiši bodove za dva igrača, treći se računa sam.' : 'Upiši bodove za oba igrača.';
+  else if (manual() && d.pad && !isCapot(d)) hint = `Pad (${own(d.caller)} prema ${pot(d) - own(d.caller)}). Upisuje se ${score(d).join(' : ')}`;
+  else if (warn) hint = `${N[d.caller]} ${d.caller ? 'nemate' : 'nemamo'} više od pola. Dodirni Pad.`;
+  else if (ready) hint = 'Upisuje se ' + score(d).join(' : ');
+  else if (d.bela !== null) hint = `Bela ${N[d.bela]} +${BELA}. Upiši bodove.`;
+  const lost = idx().filter(i => noZv(d, i) && (d.z[i] || d.bela === i)).map(i => `${N[i]} ${[d.z[i] && 'zvanja', d.bela === i && 'bela'].filter(Boolean).join(' i ')}`);
+  if (lost.length && called && ready && !over) hint += `. Bez štiha ne vrijedi: ${lost.join(', ')}.`;
+  $('#hint').textContent = hint;
+  for (const [k, text] of [['s', 'Štiglja'], ['b', 'Bela'], ['p', 'Pad']]) $$(`[data-${k}]`).forEach(b => b.setAttribute('aria-label', `${text} ${N[b.dataset[k]]}`));
+  $$('[data-p]').forEach(b => b.classList.toggle('need', !!warn && +b.dataset.p === d.caller));
+}
+// Tim koji je zvao mora imati više od pola svih bodova u dijeljenju.
+const failed = () => !d.pad && score(d)[d.caller] * 2 <= pot(d);
+// Vrijede dva zadnje upisana igrača, a treći dobiva ostatak. v je null kad se polje briše.
+function setTrio(i, v) {
+  if (isCapot(d)) { dropCapot(); d.typed = []; }
+  d.typed = d.typed.filter(x => x !== i);
+  if (v !== null) d.typed.push(i);
+  if (d.typed.length > 2) d.typed.shift();
+  d.b = idx().map(x => x === i ? v : d.typed.includes(x) ? d.b[x] : null);
+  const left = POINTS - sum(d.typed.map(x => d.b[x]));
+  if (d.typed.length === 2 && left >= 0) d.b[idx().find(x => !d.typed.includes(x))] = left;
+}
+function setValue(v) {
+  const [k, c] = active, i = +c;
+  if (k === 'z') {
+    if (v > 9999) return;
+    d.z[i] = v;
+    if (v) d.z = d.z.map((x, j) => j === i ? x : 0); // zvanja može imati samo jedan tim ili igrač
+    return;
+  }
+  if (v > POINTS) return;
+  if (trio()) { setTrio(i, v); return; }
+  if (manual()) {
+    d.b[i] = v;
+    if (isCapot(d) && d.s !== i && v) dropCapot(); // ima bodove, pa nije štiglja
+    return;
+  }
+  d.s = null;
+  d.b = d.b || [0, 0];
+  d.b[i] = v; d.b[1 - i] = POINTS - v;
+}
+function press(key) {
+  const [k, i] = active;
+  if (k === 'b' && d.pad && !manual()) {
+    d.pad = false; fresh = true;
+    if (isCapot(d)) { d.s = null; d.b = null; }
+    if (key === '⌫') { renderEntry(); return; }
+  }
+  const clear = () => {
+    if (!manual()) { d.b = null; d.s = null; return; }
+    if (trio()) { setTrio(+i, null); return; }
+    d.b[i] = null;
+    if (isCapot(d) && d.s !== +i) dropCapot();
+  };
+  const cur = fresh ? 0 : k === 'z' ? d.z[i] : d.b ? d.b[i] : 0;
+  if (key === 'C') { if (k === 'z') d.z[i] = 0; else clear(); fresh = true; }
+  else if (key === '⌫') {
+    const now = k === 'z' ? d.z[i] : d.b ? d.b[i] : null;
+    if (now === null) return;
+    if (now < 10 && k === 'b') { clear(); fresh = true; }
+    else { setValue(Math.floor(now / 10)); fresh = false; }
+  } else { setValue(cur * 10 + +key); fresh = false; }
+  renderEntry();
+}
+function commit() {
+  const h = { caller: d.caller, pad: d.pad, b: d.pad && !manual() ? null : d.b, z: d.z, s: d.s, bela: d.bela };
+  if (d.ok.length) h.ok = d.ok;
+  if (state.hands[editing]) state.hands[editing] = h; else state.hands.push(h);
+  persist(); closeEntry();
+}
+
+['1','2','3','4','5','6','7','8','9','C','0','⌫'].forEach(k => {
+  const b = document.createElement('button');
+  b.textContent = k;
+  if (k === 'C') b.setAttribute('aria-label', 'Očisti polje');
+  if (k === '⌫') b.setAttribute('aria-label', 'Obriši znamenku');
+  b.onclick = () => press(k);
+  $('#keys').append(b);
+});
+[20, 50, 100, 150, 200].forEach(v => {
+  const b = document.createElement('button');
+  b.textContent = '+' + v;
+  b.onclick = () => { setValue(d.z[active[1]] + v); fresh = true; renderEntry(); };
+  $('#chips').append(b);
+});
+$$('[data-c]').forEach(b => b.onclick = () => { d.caller = +b.dataset.c; renderEntry(); });
+$$('[data-s]').forEach(b => {
+  const i = +b.dataset.s;
+  b.onclick = () => {
+    if (trio()) {
+      const on = d.s !== i;
+      dropCapot(); d.typed = [];
+      if (on) d.s = i;
+      d.b = idx().map(x => !on ? null : x === i ? POINTS : 0);
+      fresh = true; renderEntry(); return;
+    }
+    if (manual()) {
+      // Ostali nemaju bodova, a svoje upisuje onaj tko je uzeo sve štihove.
+      const on = d.s !== i;
+      if (isCapot(d)) { d.b = d.b.map((x, j) => j === d.s ? x : null); dropCapot(); }
+      if (on) { d.s = i; d.b = d.b.map((x, j) => j === i ? x || null : 0); active = 'b' + i; }
+      fresh = true; renderEntry(); return;
+    }
+    d.s = d.s === i ? null : i;
+    d.b = d.s === null ? null : i ? [0, POINTS] : [POINTS, 0];
+    if (d.s === null) d.pad = false;
+    fresh = true; renderEntry();
+  };
+});
+$$('[data-b]').forEach(b => {
+  const i = +b.dataset.b;
+  b.onclick = () => { d.bela = d.bela === i ? null : i; renderEntry(); };
+});
+$$('[data-p]').forEach(b => {
+  const i = +b.dataset.p;
+  b.onclick = () => {
+    d.pad = !(d.pad && d.caller === i);
+    d.caller = i;
+    if (isCapot(d) && (!d.pad || d.s === i)) { d.b = manual() ? d.b.map((x, j) => j === d.s ? x : null) : null; d.s = null; }
+    fresh = true; renderEntry();
+  };
+});
+$$('.field').forEach(b => b.onclick = () => { active = b.dataset.f; fresh = true; renderEntry(); });
+const showMenu = open => { $('#menu').hidden = !open; $(open ? '#close' : '#open').focus({ focusVisible: false }); };
+$('#open').onclick = () => showMenu(true);
+$('#close').onclick = () => showMenu(false);
+$('#menu').onclick = e => { if (e.target === $('#menu')) showMenu(false); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#menu').hidden) showMenu(false); });
+$$('[data-m]').forEach(b => b.onclick = () => { mode = +b.dataset.m; state = states[mode]; persist(); renderHome(); });
+$$('[data-t]').forEach(b => b.onclick = () => { state.target = +b.dataset.t; persist(); renderHome(); });
+$('#add').onclick = () => openEntry(-1);
+$('#cancel').onclick = closeEntry;
+$('#save').onclick = () => { if (!manual() && failed()) renderEntry(true); else commit(); };
+$('#del').onclick = () => {
+  if (!confirm('Obrisati ovaj upis?')) return;
+  state.hands.splice(editing, 1); persist(); closeEntry();
+};
+$('#newGame').onclick = () => {
+  const w = winner(totals());
+  if (w < 0 && state.hands.length && !confirm('Partija nije gotova. Obrisati upise i početi novu?')) return;
+  if (w >= 0) state.wins[w]++;
+  state.hands = []; persist(); renderHome();
+};
+$('#wins').onclick = () => {
+  if (state.wins.some(Boolean) && confirm('Obrisati partije i vratiti na 0 : 0? Trenutni upisi ostaju.')) { state.wins = idx().map(() => 0); persist(); renderHome(); }
+};
+
+// ---------- Instalacija ----------
+// Radi samo preko https adrese (ili localhosta). Kad se datoteka otvori s diska, ovo se preskače.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installer = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('#install').hidden = false; });
+addEventListener('appinstalled', () => { installer = null; $('#install').hidden = true; });
+$('#install').onclick = async () => {
+  if (!installer) return;
+  const ask = installer;
+  installer = null; $('#install').hidden = true; // isti upit vrijedi samo jednom
+  await ask.prompt();
+};
+const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+$('#installTip').hidden = !(iphone && location.protocol === 'https:' && !navigator.standalone);
+
+persist();
+renderHome();
+</script>
+</body>
+</html>
