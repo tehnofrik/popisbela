@@ -1,7 +1,7 @@
 // Rad bez interneta. Kad mreže ima, uvijek se uzima najnovija verzija sa servera,
 // a kad je nema (ili kasni više od 3 s), otvara se zadnja spremljena.
-const CACHE = 'bela-popis-v1';
-const FILES = ['./bela.html', './manifest.json', './ikona-180.png', './ikona-192.png', './ikona-512.png'];
+const CACHE = 'bela-popis-v2';
+const FILES = ['./bela.html', './manifest.json', './popis-180.png', './popis-192.png', './popis-512.png', './popis-maska.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
