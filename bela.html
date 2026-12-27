@@ -90,6 +90,13 @@ body:not(.trio) #wins span::first-line{color:var(--text);font-size:16px}
 #quickBela:not([aria-pressed=true]){color:var(--accent);font-weight:700}
 #quickClear:disabled{opacity:.4}#quickClear:enabled{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 #targets{display:flex;gap:10px}
+#awake{display:flex;align-items:center;justify-content:space-between;gap:12px;background:none;border:solid var(--rule);border-width:1px 0;border-radius:0;padding:6px 4px;min-height:52px;text-align:left}
+#awake[hidden]{display:none}
+#awake small:not([hidden]){display:block;font-size:13px;color:var(--dim)}
+#awake i{flex:none;width:50px;height:28px;border-radius:14px;background:var(--line);padding:3px}
+#awake i::after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+#awake[aria-checked=true] i{background:var(--green)}
+#awake[aria-checked=true] i::after{transform:translateX(22px)}
 #targets button{flex:1}
 body:not(.trio) .p3{display:none}
 .trio .two{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -174,6 +181,7 @@ body:not(.trio) .p3{display:none}
   <div class="label">Igra se do</div>
   <div id="targets"><button class="pick" data-t="501">501</button><button class="pick" data-t="701">701</button><button class="pick" data-t="1001">1001</button></div>
   <button id="clearWins"></button>
+  <button id="awake" role="switch" aria-checked="false" hidden><span>Drži ekran upaljen<small hidden>nije dostupno</small></span><i></i></button>
   <button id="install" hidden>Instaliraj aplikaciju</button>
   <p id="installTip" class="label" hidden>Za instalaciju na iPhone: u Safariju dodirni Podijeli, pa „Dodaj na početni zaslon”.</p>
   <button id="close" class="primary">Gotovo</button>
@@ -568,6 +576,38 @@ $('#newGame').onclick = () => {
 $('#clearWins').onclick = () => {
   if (state.wins.some(Boolean) && confirm('Obrisati partije i vratiti na 0 : 0? Trenutni upisi ostaju.')) { state.wins = idx().map(() => 0); persist(); renderHome(); }
 };
+
+// ---------- Drži ekran upaljen ----------
+// Preglednik sam pusti ekran kad se aplikacija sakrije, pa se pri povratku traži ponovno.
+const AWAKE_KEY = 'bela-ekran';
+let awake = false, lock = null, asking = false, refused = false;
+try { awake = localStorage.getItem(AWAKE_KEY) === '1'; } catch (e) {}
+const renderAwake = () => {
+  $('#awake').setAttribute('aria-checked', awake && !refused);
+  $('#awake small').hidden = !(awake && refused);
+};
+const keepAwake = async () => {
+  if (!('wakeLock' in navigator) || !awake || lock || asking || document.hidden) return;
+  asking = true;
+  try {
+    const got = await navigator.wakeLock.request('screen');
+    refused = false;
+    if (awake) { lock = got; got.addEventListener('release', () => { if (lock === got) lock = null; }); }
+    else got.release();
+  } catch (e) { refused = !document.hidden; }
+  asking = false;
+  renderAwake();
+};
+$('#awake').hidden = !('wakeLock' in navigator);
+$('#awake').onclick = () => {
+  awake = !awake; refused = false;
+  try { localStorage.setItem(AWAKE_KEY, awake ? '1' : '0'); } catch (e) {}
+  if (!awake && lock) { lock.release(); lock = null; }
+  renderAwake(); keepAwake();
+};
+document.addEventListener('visibilitychange', keepAwake);
+addEventListener('click', keepAwake); // neki mobiteli to dopuste tek nakon dodira
+renderAwake(); keepAwake();
 
 // ---------- Instalacija ----------
 // Radi samo preko https adrese (ili localhosta). Kad se datoteka otvori s diska, ovo se preskače.
