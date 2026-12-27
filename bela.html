@@ -40,10 +40,18 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #list .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:4px}
 #list .tag{font-size:12px;line-height:18px;font-weight:600;padding:0 8px;border-radius:9px;white-space:nowrap;background:#343842;color:#d5d8df}
 #empty{color:var(--dim);text-align:center;padding:32px 12px}
-.bar{display:grid;grid-template-columns:auto auto 1fr;gap:10px}
+.bar{display:flex;gap:8px}
+#say,#add{flex:1 1 0;min-width:0}
+#say{font-size:16px;line-height:1.2;padding:0 2px}
+#say.set{border-color:var(--accent)}
+@media(max-width:374px){#say[data-rows="1"]{font-size:15px}}
+#say[data-rows='2']{font-size:15px}
+#say[data-rows='3']{font-size:12px}
+#say span{display:block;white-space:nowrap}
+#say b{color:var(--accent)}
 #open{font-size:12px;line-height:1.1;padding:0 10px}
 #open svg{display:block;width:26px;height:24px;margin:0 auto 2px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
-#newGame{padding:0 14px}
+#newGame{padding:0 8px;width:76px;font-size:15px;line-height:1.15}
 
 .head{display:flex;justify-content:space-between;align-items:center}
 .head b{font-size:20px}
@@ -70,10 +78,14 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #hint{min-height:22px;text-align:center;font-size:15px;color:var(--accent)}
 .duo .pair{grid-template-columns:1fr 1fr}
 .duo .fall,.trio .fall{display:none}
-#menu{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
-#menu>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:496px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-#menu h2{font-size:20px;text-align:center}
+#menu,#quick{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));z-index:2}
+#menu>div,#quick>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;width:100%;max-width:496px;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+#menu h2,#quick h2{font-size:20px;text-align:center}
 #menu .label{margin:4px 0 0}
+#notes button{font-size:16px;padding:0 4px}
+#quickChips button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0}
+#quickBela:not([aria-pressed=true]){color:var(--accent);font-weight:700}
+#quickClear:disabled{opacity:.4}
 #targets{display:flex;gap:10px}
 #targets button{flex:1}
 body:not(.trio) .p3{display:none}
@@ -108,6 +120,7 @@ body:not(.trio) .p3{display:none}
   <div class="bar">
     <button id="open" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Izbornik</button>
     <button id="newGame" class="big">Nova partija</button>
+    <button id="say" class="big">Zvanje</button>
     <button id="add" class="big primary">Upiši</button>
   </div>
 </main>
@@ -140,6 +153,15 @@ body:not(.trio) .p3{display:none}
   <div id="keys"></div>
   <button id="save" class="big primary">Spremi</button>
 </main>
+
+<div id="quick" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden><div>
+  <h2 id="quickTitle"></h2>
+  <div class="two" id="notes"></div>
+  <div class="chips" id="quickChips"></div>
+  <button id="quickBela" class="pick">Bela +20</button>
+  <button id="quickClear">Obriši zvanje</button>
+  <button id="quickClose">Zatvori</button>
+</div></div>
 
 <div id="menu" role="dialog" aria-modal="true" aria-label="Izbornik" hidden><div>
   <h2>Izbornik</h2>
@@ -180,6 +202,22 @@ const idx = () => names().map((_, i) => i);
 const sum = a => a.reduce((x, y) => x + y, 0);
 // Svaka igra pamti svoj cilj. Dok se ne odabere, vrijedi uobičajeni.
 const TARGETS = [501, 701, 1001], USUAL = { 2: 501, 3: 701, 4: 1001 };
+// Zvanja zabilježena tijekom igre. Prelaze u upis kad se dodirne „Upiši”, a brišu se kad se on spremi.
+const notes = () => Array.isArray(state.note) && state.note.length === names().length ? state.note : idx().map(() => 0);
+const noteBela = () => idx().includes(state.noteBela) ? state.noteBela : null;
+const noteOf = i => [notes()[i] && String(notes()[i]), noteBela() === i && 'bela'].filter(Boolean).join(' + ');
+// U dvoje i u četvero zvanja ima samo jedna strana, pa novo briše tuđe.
+// U troje ih ima ili onaj tko je zvao, ili druga dvojica, svaki svoje. Tko ima jače, dogovaraju igrači.
+const withZ = (z, i, v) => z.map((x, j) => j === i ? v : trio() || !v ? x : 0);
+// Igrači zbog kojih igrač i u troje ne može dobiti zvanje. Dok se ne zna tko je zvao, mogu ga imati najviše dvojica.
+function rivals(z, caller, i) {
+  if (!trio()) return [];
+  const has = idx().filter(j => j !== i && z[j] > 0);
+  if (caller === null) return has.length > 1 ? has : [];
+  return i === caller ? has : has.filter(j => j === caller);
+}
+const taken = who => `Zvanja već ${who.length > 1 ? 'imaju' : 'ima'} ${who.map(j => names()[j]).join(' i ')}`;
+const clearNotes = () => { state.note = null; state.noteBela = null; };
 const target = () => TARGETS.includes(state.target) ? state.target : USUAL[mode];
 
 function persist() {
@@ -234,6 +272,17 @@ function renderHome() {
   $('#banner').textContent = manual() ? `Pobjeda je ${['moja', 'tvoja', 'njegova'][w]}!` : w === 0 ? 'Mi smo dobili!' : 'Vi ste dobili!';
   $('#add').disabled = w >= 0;
   $('#newGame').classList.toggle('primary', w >= 0);
+  // Na gumbu piše tko što ima, a „Zvanje” samo dok ništa nije zabilježeno.
+  const said = idx().flatMap(i => {
+    const v = notes()[i], bela = noteBela() === i;
+    return [v && `${N[i]}: <b>${v}</b>`, bela && (v ? '<b>+ bela</b>' : `${N[i]}: <b>bela</b>`)].filter(Boolean);
+  });
+  const say = $('#say');
+  say.hidden = w >= 0;
+  say.innerHTML = said.length ? said.map(x => `<span>${x}</span>`).join('') : 'Zvanje';
+  say.dataset.rows = said.length;
+  say.classList.toggle('set', said.length > 0);
+  say.setAttribute('aria-label', ['Zvanje', idx().filter(noteOf).map(i => `${N[i]} ${noteOf(i)}`).join(', ')].filter(Boolean).join(': '));
   const list = $('#list');
   list.innerHTML = '';
   if (!state.hands.length) list.innerHTML = '<div id="empty">Još nema upisa. Dodirni „Upiši“ nakon prvog dijeljenja.</div>';
@@ -264,7 +313,7 @@ let d, editing, active, fresh;
 function openEntry(i) {
   editing = i;
   const h = state.hands[i];
-  d = h ? { caller: h.caller, b: h.b ? [...h.b] : null, z: [...h.z], s: h.s ?? null, bela: h.bela ?? null, pad: h.pad, ok: okOf(h) } : { caller: null, b: null, z: idx().map(() => 0), s: null, bela: null, pad: false, ok: [] };
+  d = h ? { caller: h.caller, b: h.b ? [...h.b] : null, z: [...h.z], s: h.s ?? null, bela: h.bela ?? null, pad: h.pad, ok: okOf(h) } : { caller: null, b: null, z: [...notes()], s: null, bela: noteBela(), pad: false, ok: [] };
   if (manual()) d.b = d.b || idx().map(() => null);
   else if (d.s !== null) d.b = d.s ? [0, POINTS] : [POINTS, 0];
   d.typed = h && !isCapot(h) ? [0, 1] : [];
@@ -317,9 +366,14 @@ function renderEntry(warn) {
   $('#chips').classList.toggle('off', active[0] !== 'z');
   const called = d.caller !== null, ready = manual() ? filled() : d.pad || !!d.b;
   const over = manual() && sum(d.b) > POINTS;
-  $('#save').disabled = !called || !ready || over;
+  const clash = called && d.z[d.caller] > 0 ? rivals(d.z, d.caller, d.caller) : [];
+  const block = active[0] === 'z' ? rivals(d.z, d.caller, +active[1]) : [];
+  $$('#chips button').forEach(b => { b.disabled = block.length > 0; });
+  $('#save').disabled = !called || !ready || over || clash.length > 0;
   let hint = '';
-  if (!called) hint = 'Odaberi tko je zvao.';
+  if (clash.length) hint = `Zvanja imaju ${N[d.caller]} (zvao) i ${clash.map(j => N[j]).join(' i ')}. Obriši slabije.`;
+  else if (block.length) hint = `${taken(block)}.`;
+  else if (!called) hint = 'Odaberi tko je zvao.';
   else if (over) hint = `Zajedno ne može biti više od ${POINTS} boda.`;
   else if (manual() && !ready) hint = trio() ? 'Upiši bodove za dva igrača, treći se računa sam.' : 'Upiši bodove za oba igrača.';
   else if (manual() && d.pad && !isCapot(d)) hint = `Pad (${own(d.caller)} prema ${pot(d) - own(d.caller)}). Upisuje se ${score(d).join(' : ')}`;
@@ -327,7 +381,7 @@ function renderEntry(warn) {
   else if (ready) hint = 'Upisuje se ' + score(d).join(' : ');
   else if (d.bela !== null) hint = `Bela ${N[d.bela]} +${BELA}. Upiši bodove.`;
   const lost = idx().filter(i => noZv(d, i) && (d.z[i] || d.bela === i)).map(i => `${N[i]} ${[d.z[i] && 'zvanja', d.bela === i && 'bela'].filter(Boolean).join(' i ')}`);
-  if (lost.length && called && ready && !over) hint += `. Bez štiha ne vrijedi: ${lost.join(', ')}.`;
+  if (lost.length && called && ready && !over && !clash.length && !block.length) hint += `. Bez štiha ne vrijedi: ${lost.join(', ')}.`;
   $('#hint').textContent = hint;
   for (const [k, text] of [['s', 'Štiglja'], ['b', 'Bela'], ['p', 'Pad']]) $$(`[data-${k}]`).forEach(b => b.setAttribute('aria-label', `${text} ${N[b.dataset[k]]}`));
   $$('[data-p]').forEach(b => b.classList.toggle('need', !!warn && +b.dataset.p === d.caller));
@@ -348,8 +402,8 @@ function setValue(v) {
   const [k, c] = active, i = +c;
   if (k === 'z') {
     if (v > 9999) return;
-    d.z[i] = v;
-    if (v) d.z = d.z.map((x, j) => j === i ? x : 0); // zvanja može imati samo jedan tim ili igrač
+    if (v > d.z[i] && rivals(d.z, d.caller, i).length) return;
+    d.z = withZ(d.z, i, v);
     return;
   }
   if (v > POINTS) return;
@@ -389,7 +443,7 @@ function press(key) {
 function commit() {
   const h = { caller: d.caller, pad: d.pad, b: d.pad && !manual() ? null : d.b, z: d.z, s: d.s, bela: d.bela };
   if (d.ok.length) h.ok = d.ok;
-  if (state.hands[editing]) state.hands[editing] = h; else state.hands.push(h);
+  if (state.hands[editing]) state.hands[editing] = h; else { state.hands.push(h); clearNotes(); }
   persist(); closeEntry();
 }
 
@@ -445,11 +499,59 @@ $$('[data-p]').forEach(b => {
   };
 });
 $$('.field').forEach(b => b.onclick = () => { active = b.dataset.f; fresh = true; renderEntry(); });
+// ---------- Brzo zvanje ----------
+let quickFor = null; // dok igrač nije odabran, zvanje se ne može dodati, da ne ode krivome
+function renderQuick() {
+  const none = quickFor === null, v = none ? 0 : notes()[quickFor];
+  const block = none ? [] : rivals(notes(), null, quickFor);
+  // U troje zvanja mogu imati dvojica, pa uz odabranog ostaje pisati i drugi.
+  const shown = idx().filter(i => i === quickFor || (trio() && notes()[i] > 0));
+  $('#quickTitle').textContent = none ? 'Tko ima zvanje ili belu?' : block.length ? taken(block) : shown.map(i => `${names()[i]}: ${shown.length > 1 ? '' : 'zvanje '}${notes()[i]}`).join(' / ');
+  $('#notes').replaceChildren(...idx().map(i => {
+    const b = document.createElement('button');
+    b.className = 'pick';
+    b.textContent = `${names()[i]} ${noteOf(i)}`.trim();
+    b.setAttribute('aria-pressed', String(i === quickFor));
+    b.onclick = () => { quickFor = i; renderQuick(); };
+    return b;
+  }));
+  $$('#quickChips button').forEach(b => { b.disabled = none || block.length > 0; });
+  $('#quickBela').disabled = none;
+  $('#quickClear').disabled = !v;
+  $('#quickBela').setAttribute('aria-pressed', String(!none && noteBela() === quickFor));
+}
+function openQuick() {
+  const has = idx().find(i => notes()[i]) ?? noteBela();
+  quickFor = has ?? null;
+  renderQuick(); $('#quick').hidden = false;
+}
+const closeQuick = () => { $('#quick').hidden = true; };
+// Prozor ostaje otvoren dok se ne dodirne „Zatvori”, da se može dodati više zvanja zaredom.
+const noted = () => { persist(); renderHome(); renderQuick(); };
+function setNote(v) {
+  state.note = withZ(notes(), quickFor, v);
+  noted();
+}
+[20, 50, 100, 150, 200].forEach(v => {
+  const b = document.createElement('button');
+  b.textContent = '+' + v;
+  b.onclick = () => setNote(notes()[quickFor] + v);
+  $('#quickChips').append(b);
+});
+$('#quickBela').onclick = () => { state.noteBela = noteBela() === quickFor ? null : quickFor; noted(); };
+$('#quickClear').onclick = () => setNote(0);
+$('#quickClose').onclick = closeQuick;
+$('#say').onclick = openQuick;
+$('#quick').onclick = e => { if (e.target === $('#quick')) closeQuick(); };
 const showMenu = open => { $('#menu').hidden = !open; $(open ? '#close' : '#open').focus({ focusVisible: false }); };
 $('#open').onclick = () => showMenu(true);
 $('#close').onclick = () => showMenu(false);
 $('#menu').onclick = e => { if (e.target === $('#menu')) showMenu(false); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#menu').hidden) showMenu(false); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#menu').hidden) showMenu(false);
+  closeQuick();
+});
 $$('[data-m]').forEach(b => b.onclick = () => { mode = +b.dataset.m; state = states[mode]; persist(); renderHome(); });
 $$('[data-t]').forEach(b => b.onclick = () => { state.target = +b.dataset.t; persist(); renderHome(); });
 $('#add').onclick = () => openEntry(-1);
@@ -463,7 +565,7 @@ $('#newGame').onclick = () => {
   const w = winner(totals());
   if (w < 0 && state.hands.length && !confirm('Partija nije gotova. Obrisati upise i početi novu?')) return;
   if (w >= 0) state.wins[w]++;
-  state.hands = []; persist(); renderHome();
+  state.hands = []; clearNotes(); persist(); renderHome();
 };
 $('#wins').onclick = () => {
   if (state.wins.some(Boolean) && confirm('Obrisati partije i vratiti na 0 : 0? Trenutni upisi ostaju.')) { state.wins = idx().map(() => 0); persist(); renderHome(); }
