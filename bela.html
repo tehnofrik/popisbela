@@ -36,10 +36,12 @@ body:not(.trio) #wins span::first-line{color:var(--text);font-size:16px}
 .trio #top{grid-template-columns:repeat(3,minmax(0,1fr))}
 .trio #wins{grid-area:1/1/2/4;font-size:19px;min-height:46px;background:#22252c;border:1px solid var(--rule);border-radius:12px}
 .trio #t0{grid-area:2/1}.trio #t1{grid-area:2/2}#t2{grid-area:2/3}
-.say{min-height:44px;border-width:2px;padding:0 2px;font-size:16px;color:var(--dim);white-space:nowrap}
+.say{min-height:44px;border-width:2px;padding:0 2px;font-size:15px;color:var(--dim);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px}
+.say svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .say.set{border-color:var(--green);color:var(--green);font-weight:700}
 .say.off{opacity:.4}
-.trio .say{font-size:15px}
+.trio .say{font-size:14px;gap:4px}
+.trio .say svg{width:14px;height:14px}
 .lead .total{color:var(--accent)}
 #banner{background:var(--accent);color:#2a1400;border-radius:12px;padding:12px;text-align:center;font-size:21px;font-weight:700}
 #warn{background:var(--red);color:#fff;border-radius:12px;padding:10px;font-size:15px}
@@ -51,13 +53,12 @@ body:not(.trio) #wins span::first-line{color:var(--text);font-size:16px}
 #list .tag{font-size:12px;line-height:18px;font-weight:600;padding:0 8px;border-radius:9px;white-space:nowrap;background:#343842;color:#d5d8df}
 #empty{color:var(--dim);text-align:center;padding:32px 12px}
 .bar{display:flex;gap:8px}
-#add{flex:1}
-#open{font-size:12px;line-height:1.1;padding:0 10px}
-#open svg{display:block;width:26px;height:24px;margin:0 auto 2px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round}
-#newGame{padding:0 14px}
+.bar button{flex:1 1 0;min-width:0;font-size:15px;line-height:1.1;padding:4px 1px}
+#newGame{white-space:nowrap}#newGame.primary{font-size:14px}
+.bar svg{display:block;width:24px;height:24px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 .head{display:flex;justify-content:space-between;align-items:center}
-.head b{font-size:20px}
+.head b{font-size:clamp(16px,5vw,20px);white-space:nowrap}
 .head div{display:flex;gap:8px}
 .label{color:var(--dim);font-size:15px;margin-bottom:4px}
 .pick[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#2a1400;font-weight:700}
@@ -111,7 +112,9 @@ body:not(.trio) .p3{display:none}
 @media(max-width:374px){.trio .pair button{font-size:12px}}
 #keys{flex:1;min-height:180px;max-height:300px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #keys button{font-size:25px;min-height:0}
-#save{margin-top:auto}
+#del,#clearWins:enabled{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+#save{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:9px}
+#save svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:640px){.screen{gap:6px;padding:8px}.field{min-height:44px}.big{min-height:48px}button{min-height:40px}#keys{min-height:132px}.trio #keys{min-height:118px}.trio .pair button{min-height:32px}.trio .field{min-height:38px}.trio .ask{display:none}}
 #entry{overflow-y:auto}
 </style>
@@ -130,8 +133,8 @@ body:not(.trio) .p3{display:none}
   <div id="list"></div>
   <div class="bar">
     <button id="open" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Izbornik</button>
-    <button id="newGame" class="big">Nova partija</button>
-    <button id="add" class="big primary">Upis</button>
+    <button id="newGame" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M12 9v6M9 12h6"/></svg>Nova partija</button>
+    <button id="add" class="big primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19zM14 6.5l3.5 3.5"/></svg>Upis</button>
   </div>
 </main>
 
@@ -161,7 +164,7 @@ body:not(.trio) .p3{display:none}
   <div id="confirm"></div>
   <div id="hint" role="status"></div>
   <div id="keys"></div>
-  <button id="save" class="big primary">Spremi</button>
+  <button id="save" class="big primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h10.5L20.5 7.5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5zM8 3.5V8h7V3.5M7.5 20.5V13.5h9v7"/></svg>Spremi</button>
 </main>
 
 <div id="quick" role="dialog" aria-modal="true" aria-labelledby="quickTitle" hidden><div>
@@ -290,7 +293,7 @@ function renderHome() {
     const b = document.createElement('button'), has = noteOf(i);
     b.className = 'say';
     b.style.gridArea = trio() ? `3/${i + 1}` : `2/${i ? 3 : 1}`;
-    b.textContent = has || 'Zvanje';
+    b.append($('#add svg').cloneNode(true), has || 'Zvanje');
     b.classList.toggle('set', !!has);
     b.classList.toggle('off', !has && rivals(notes(), null, i).length > 0);
     b.setAttribute('aria-label', `${N[i]}: ${has ? 'zabilježeno ' + has : 'dodaj zvanje ili belu'}`);
