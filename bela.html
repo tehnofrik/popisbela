@@ -131,7 +131,7 @@ body:not(.trio) .p3{display:none}
   <div class="bar">
     <button id="open" class="big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Izbornik</button>
     <button id="newGame" class="big">Nova partija</button>
-    <button id="add" class="big primary">Upiši</button>
+    <button id="add" class="big primary">Upis</button>
   </div>
 </main>
 
@@ -214,7 +214,7 @@ const idx = () => names().map((_, i) => i);
 const sum = a => a.reduce((x, y) => x + y, 0);
 // Svaka igra pamti svoj cilj. Dok se ne odabere, vrijedi uobičajeni.
 const TARGETS = [501, 701, 1001], USUAL = { 2: 501, 3: 701, 4: 1001 };
-// Zvanja zabilježena tijekom igre. Prelaze u upis kad se dodirne „Upiši”, a brišu se kad se on spremi.
+// Zvanja zabilježena tijekom igre. Prelaze u upis kad se dodirne „Upis”, a brišu se kad se on spremi.
 const notes = () => Array.isArray(state.note) && state.note.length === names().length ? state.note : idx().map(() => 0);
 const noteBela = () => idx().includes(state.noteBela) ? state.noteBela : null;
 const noteOf = i => [notes()[i] && String(notes()[i]), noteBela() === i && 'bela'].filter(Boolean).join(' + ');
@@ -299,7 +299,7 @@ function renderHome() {
   }));
   const list = $('#list');
   list.innerHTML = '';
-  if (!state.hands.length) list.innerHTML = '<div id="empty">Još nema upisa. Dodirni „Upiši“ nakon prvog dijeljenja.</div>';
+  if (!state.hands.length) list.innerHTML = '<div id="empty">Još nema upisa. Dodirni „Upis“ nakon prvog dijeljenja.</div>';
   state.hands.forEach((h, i) => {
     const s = score(h), row = document.createElement('button');
     const cap = isCapot(h);
