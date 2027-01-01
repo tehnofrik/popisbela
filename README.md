@@ -13,17 +13,19 @@ Ovo nije igra s kartama, nego samo popis bodova.
 - Zvanja i bela mogu se zabilježiti već tijekom dijeljenja, prije upisa bodova.
 - Štiglja, bela i pad označeni su ispod igrača na kojeg se odnose.
 - Svaki se upis može naknadno ispraviti ili obrisati.
-- Broji dobivene partije.
+- Pokazuje tko dijeli i sama prelazi na sljedećeg nakon svakog upisa.
+- Broji dobivene partije i čuva povijest završenih, složenu po danima.
 - Može držati ekran upaljenim dok je popis otvoren, ako to uređaj podržava.
 - Može se instalirati kao aplikacija i radi bez interneta.
 
 ## Kako se koristi
 
 1. U **Izborniku** odaberi broj igrača i do koliko se igra.
-2. Ako netko ima zvanje ili belu, dodirni **Zvanje** ispod njegova rezultata.
-3. Nakon dijeljenja dodirni **Upis**, odaberi tko je zvao, upiši bodove i dodirni **Spremi**.
-4. Za ispravak dodirni redak u popisu.
-5. Kad partija završi, dodirni **Nova partija**.
+2. Prije prvog upisa odaberi tko prvi dijeli. Ako oznaka kasnije nije točna, dodirni je i prelazi na sljedećeg. Ako ništa ne odabereš, oznake nema.
+3. Ako netko ima zvanje ili belu, dodirni **Zvanje** ispod njegova rezultata.
+4. Nakon dijeljenja dodirni **Upis**, odaberi tko je zvao, upiši bodove i dodirni **Spremi**.
+5. Za ispravak dodirni redak u popisu.
+6. Kad partija završi, dodirni **Nova partija**. Rezultat se tada sprema u **Izbornik**, pa **Povijest partija**.
 
 ## Kako se računa
 
